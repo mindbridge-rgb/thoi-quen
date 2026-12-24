@@ -1,11 +1,12 @@
 import {useState,useEffect} from 'react'
 import Video from './Video'
+import TimeRange from './TimeRange'
 import {getDB,save,remove,day,range} from './store'
 import {parseVideo,resolveVideo} from './videoLink'
 
 export default function Editor({path}){
  const [kind,id,tid]=path.split('/'),table=kind==='t'?'template_slots':'daily_slots'
- const [s,set]=useState(()=>getDB()[table].find(x=>x.id===id)||{id:crypto.randomUUID(),title:'',start_time:'06:00',end_time:'07:00',color_hex:'#007AFF',youtube_url:'',quote:'',tasks_json:[],
+ const [s,set]=useState(()=>getDB()[table].find(x=>x.id===id)||{id:crypto.randomUUID(),title:'',start_time:'06:00',end_time:'12:00',color_hex:'#007AFF',youtube_url:'',quote:'',tasks_json:[],
   ...(kind==='t'?{template_id:tid,sort_order:0}:{date:day(),status:'pending'})})
  const [tasks,setTasks]=useState(s.tasks_json.map(t=>t.text).join('\n')),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false)
  const f=(k,props)=><input className="field" value={s[k]} onChange={e=>set({...s,[k]:e.target.value})} {...props}/>
@@ -23,7 +24,7 @@ export default function Editor({path}){
   <div className="flex justify-between"><button className="text-blue" disabled={busy} onClick={back}>Huỷ</button><button className="text-blue font-bold" disabled={busy} onClick={submit}>{busy?'Đang lưu…':'Lưu'}</button></div>
   {msg&&<p className="text-orange">{msg}</p>}
   <h2 className="font-semibold">Thời gian và màu sắc</h2><div className="card space-y-2">{f('title',{placeholder:'Tên khung giờ'})}
-   <div className="grid grid-cols-2 gap-2">{f('start_time',{type:'time'})}{f('end_time',{type:'time'})}</div>{f('color_hex',{type:'color',className:'w-full h-11'})}</div>
+   <TimeRange s={s} set={set}/>{f('color_hex',{type:'color',className:'w-full h-11'})}</div>
   <h2 className="font-semibold">Video và câu động lực</h2><div className="card space-y-2">{f('youtube_url',{placeholder:'Link YouTube, TikTok hoặc Facebook',inputMode:'url'})}{s.youtube_url&&<p className="text-sm opacity-60">{parseVideo(s.youtube_url)?.name?'Đã nhận link '+parseVideo(s.youtube_url).name:'Chưa nhận ra link'}</p>}<Video key={s.youtube_url} link={s.youtube_url}/>{f('quote',{placeholder:'Câu động lực'})}</div>
   <h2 className="font-semibold">Danh sách việc</h2><div className="card"><textarea className="field" rows="6" placeholder="Mỗi dòng một việc" value={tasks} onChange={e=>setTasks(e.target.value)}/></div>
   <button className="w-full py-3 text-orange" disabled={busy} onClick={()=>{remove(table,s.id);back()}}>Xoá khung giờ</button></div>}

@@ -1,6 +1,7 @@
 import {useRef,useState} from 'react'
 import {useDB,save,remove,sb,day,applyTemplate} from './store'
 import {player,play,preload} from './audio'
+import PushCard from './PushCard'
 const Page=({title,children})=><div className="h-full overflow-y-auto p-4 space-y-3"><h1 className="text-3xl font-bold">{title}</h1>{children}</div>
 export function Templates(){const db=useDB(),[name,setName]=useState(''),[date,setDate]=useState(day()),[msg,setMsg]=useState('')
  const apply=(id,n)=>{const days=[...Array(n)].map((_,i)=>{const d=new Date(date+'T12:00');d.setDate(d.getDate()+i);return day(d)}).filter(d=>d>=day())
@@ -30,6 +31,7 @@ export function Settings(){const db=useDB(),[theme,setTheme]=useState(localStora
    r.ondataavailable=e=>chunks.push(e.data);r.onstop=()=>{stream.getTracks().forEach(x=>x.stop());setRec(false);upload(new Blob(chunks,{type:r.mimeType}),'Ghi âm '+new Date().toLocaleString('vi-VN'),Math.round((Date.now()-t)/1000))}
    mr.current=r;r.start();setRec(true)}catch{setMsg('Không mở được micro. Hãy cho phép quyền micro trong Cài đặt iPhone.')}}
  return <Page title="Cài đặt"><div className="card grid grid-cols-3 gap-2">{[['light','Sáng'],['dark','Tối'],['auto','Tự động']].map(([k,l])=><button key={k} className={`rounded-xl py-2 ${theme===k?'bg-blue text-white':'bg-bg'}`} onClick={()=>{setTheme(k);localStorage.setItem('theme',k);document.documentElement.dataset.theme=k}}>{l}</button>)}</div>
+  <PushCard/>
   <div className="card space-y-3"><h2 className="font-semibold">Kho âm thanh phạt</h2>
    <button className="btn w-full !bg-orange" onClick={record}>{rec?'Dừng và lưu':'Thu âm'}</button>
    <label className="block text-blue">Tải file lên<input type="file" accept="audio/*" className="block mt-1 text-sm" onChange={e=>{const f=e.target.files[0];if(f)upload(f,f.name);e.target.value=''}}/></label>
