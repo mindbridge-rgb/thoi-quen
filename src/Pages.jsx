@@ -5,7 +5,11 @@ import PushCard from './PushCard'
 const Page=({title,children})=><div className="h-full overflow-y-auto p-4 space-y-3"><h1 className="text-3xl font-bold">{title}</h1>{children}</div>
 export function Templates(){const db=useDB(),[name,setName]=useState(''),[date,setDate]=useState(day()),[msg,setMsg]=useState('')
  const apply=(id,n)=>{const days=[...Array(n)].map((_,i)=>{const d=new Date(date+'T12:00');d.setDate(d.getDate()+i);return day(d)}).filter(d=>d>=day())
-  applyTemplate(id,days);setMsg(days.length?'Đã áp dụng lịch mẫu.':'Hãy chọn hôm nay hoặc một ngày sau.')}
+  // applyTemplate(id,days);setMsg(days.length?'Đã áp dụng lịch mẫu.':'Hãy chọn hôm nay hoặc một ngày sau.')}
+  if(!days.length)return setMsg('Hãy chọn hôm nay hoặc một ngày sau.')
+  if(!db.template_slots.some(s=>s.template_id===id))return setMsg('Mẫu này chưa có khung giờ nào. Bấm “Thêm khung giờ” trước.')
+  const r=applyTemplate(id,days);setMsg(`Đã thêm ${r.added} khung giờ, bỏ qua ${r.skipped} khung (đã qua giờ hoặc đã chấm).`)}
+
  return <Page title="Lịch mẫu"><label className="block">Áp dụng từ ngày<input type="date" className="field !bg-card" value={date} onChange={e=>setDate(e.target.value)}/></label>{msg&&<p className="text-blue">{msg}</p>}
   {db.templates.map(t=><div key={t.id} className="card space-y-2"><h2 className="font-semibold">{t.name}</h2>
    {db.template_slots.filter(s=>s.template_id===t.id).sort((a,b)=>a.start_time.localeCompare(b.start_time)).map(s=><a key={s.id} href={`#/edit/t/${s.id}`} className="block border-l-4 pl-2" style={{borderColor:s.color_hex}}>{s.start_time.slice(0,5)} {s.title}</a>)}

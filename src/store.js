@@ -29,9 +29,11 @@ export const range=s=>{const a=new Date(`${s.date}T${s.start_time.slice(0,5)}:00
 export const GRACE_MIN=10 // số phút được chấm sau khi hết giờ; 0 = tính 0% ngay
 export function autoFail(){const late=db.daily_slots.filter(s=>s.status==='pending'&&Date.now()>+range(s)[1]+GRACE_MIN*60000)
  late.forEach(s=>save('daily_slots',{...s,score_percent:0,status:'failed',is_auto_failed:true}));return late}
-export function applyTemplate(tid,days){const now=new Date()
- for(let i=0;i<days.length;i++){const date=days[i],old=db.daily_slots.filter(s=>s.date===date)
+// Trả về {added, skipped}: số khung đã thêm và số khung bị bỏ qua (đã qua giờ hoặc trùng khung đã chấm)
+export function applyTemplate(tid,days){const now=new Date();let added=0,skipped=0
+ for(const date of days){const old=db.daily_slots.filter(s=>s.date===date)
   old.filter(s=>s.status==='pending').forEach(s=>remove('daily_slots',s.id))
   db.template_slots.filter(s=>s.template_id===tid).forEach(({id,template_id,sort_order,...s})=>{
    const row={...s,id:crypto.randomUUID(),date,status:'pending',score_percent:null,is_auto_failed:false,tasks_json:s.tasks_json.map(x=>({...x,done:false}))}
-   if(range(row)[1]>now&&!old.some(o=>o.status!=='pending'&&o.start_time===s.start_time))save('daily_slots',row)})}}
+   if(range(row)[1]>now&&!old.some(o=>o.status!=='pending'&&o.start_time===s.start_time)){save('daily_slots',row);added++}else skipped++})}
+ return{added,skipped}}
