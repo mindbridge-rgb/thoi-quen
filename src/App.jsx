@@ -6,6 +6,7 @@ import Today from './Today'
 import Editor from './Editor'
 import {Templates,Summary,Settings} from './Pages'
 import Punish from './Punish'
+import MotivationQuotes from './MotivationQuotes'
 const action=new URLSearchParams(location.search).get('action')
 export default function App(){
  const db=useDB(),[hash,setHash]=useState(location.hash),[now,setNow]=useState(Date.now())
@@ -36,4 +37,6 @@ export default function App(){
    {[0,50,75,90,100].map(p=><button key={p} onClick={()=>score(p)} className={`btn w-full ${p<90?'!bg-orange':''}`}>{p}%</button>)}
    <button className="w-full py-2 text-blue" onClick={()=>setScoring(null)}>Để sau</button></div></div>}
   {punish&&<Punish audio={punish} onDone={()=>{localStorage.removeItem('punish');setPunish(null)}}/>}
+
+    <MotivationQuotes />
  </div>}
