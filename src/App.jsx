@@ -1,5 +1,7 @@
 import {useEffect,useState} from 'react'
-import {CalendarClock,Layers,BarChart3,Settings,Quote as Gear} from 'lucide-react'
+// import {CalendarClock,Layers,BarChart3,Settings,Quote as Gear} from 'lucide-react'
+import {CalendarClock,Layers,BarChart3,Settings as Gear,Quote} from 'lucide-react'
+
 import {useDB,save,sync,autoFail,range,day} from './store'
 import {preload,takeNext,play} from './audio'
 import Today from './Today'

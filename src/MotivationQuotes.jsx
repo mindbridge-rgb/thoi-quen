@@ -64,7 +64,7 @@ export default function MotivationQuotes() {
 
   return (
     <section className="h-full overflow-y-auto p-3 pb-6 space-y-3">
-      <h2 className="text-3xl font-bold px-1">Câu nói động lực</h2>
+      <h2 className="text-3xl font-bold px-1">Câu nói động lực đèo mẹ?</h2>
 
       <div className="flex gap-2">
         <input className={input} value={name} onChange={e => setName(e.target.value)}
