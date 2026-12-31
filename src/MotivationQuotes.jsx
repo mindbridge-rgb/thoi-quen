@@ -60,27 +60,27 @@ export default function MotivationQuotes() {
     if (window.confirm(`Xoá ${label}?`)) run(db.from(table).delete().eq('id', id))
   }
 
-  const input = 'w-full rounded-xl bg-gray-100 dark:bg-neutral-800 px-4 py-3 text-base outline-none'
+  const input = 'card w-full text-base outline-none'
 
   return (
-    <section className="p-4 space-y-4 text-gray-900 dark:text-white">
-      <h2 className="text-2xl font-bold">Câu nói động lực</h2>
+    <section className="h-full overflow-y-auto p-3 pb-6 space-y-3">
+      <h2 className="text-3xl font-bold px-1">Câu nói động lực</h2>
 
       <div className="flex gap-2">
         <input className={input} value={name} onChange={e => setName(e.target.value)}
           placeholder="Tên nhóm, ví dụ: Tiền bạc" />
         <button onClick={addGroup} aria-label="Thêm nhóm"
-          className="rounded-xl bg-blue-500 px-4 text-white"><Plus /></button>
+          className="btn shrink-0"><Plus /></button>
       </div>
 
-      <button onClick={() => copyLink()} className="text-blue-500 text-sm">
+      <button onClick={() => copyLink()} className="px-1 text-sm text-blue">
         Chép link nhắc câu từ tất cả nhóm
       </button>
-      {msg && <p role="status" className="text-sm text-gray-500">{msg}</p>}
-      {!groups.length && <p className="text-gray-500">Tạo nhóm đầu tiên để bắt đầu viết câu.</p>}
+      {msg && <p role="status" className="px-1 text-sm opacity-60">{msg}</p>}
+      {!groups.length && <p className="card opacity-60">Tạo nhóm đầu tiên để bắt đầu viết câu.</p>}
 
       {groups.map(g => (
-        <div key={g.id} className="rounded-2xl bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800">
+        <div key={g.id} className="card !p-0">
           <button className="flex w-full items-center justify-between p-4"
             onClick={() => { setOpen(open === g.id ? null : g.id); setText('') }}>
             <span className="font-semibold">{g.name} ({g.quotes.length})</span>
@@ -93,20 +93,20 @@ export default function MotivationQuotes() {
                 <div key={q.id} className="flex items-start justify-between gap-3">
                   <p>{q.content}</p>
                   <button aria-label="Xoá câu" onClick={() => remove('quotes', q.id, 'câu này')}>
-                    <Trash2 size={18} className="text-red-500" />
+                    <Trash2 size={18} className="text-orange" />
                   </button>
                 </div>
               ))}
-              <textarea className={input} rows={3} value={text} onChange={e => setText(e.target.value)}
+              <textarea className={input + ' border border-current/10'} rows={3} value={text} onChange={e => setText(e.target.value)}
                 placeholder="Viết câu bạn muốn nghe, mỗi dòng một câu" />
               <button onClick={() => addQuotes(g.id)}
-                className="w-full rounded-xl bg-blue-500 py-3 font-semibold text-white">Lưu câu</button>
+                className="btn w-full">Lưu câu</button>
               <div className="flex justify-between text-sm">
-                <button onClick={() => copyLink(g.name)} className="flex items-center gap-1 text-blue-500">
+                <button onClick={() => copyLink(g.name)} className="flex items-center gap-1 text-blue">
                   <Copy size={16} /> Chép link nhắc nhóm này
                 </button>
                 <button onClick={() => remove('quote_groups', g.id, `nhóm "${g.name}"`)}
-                  className="text-red-500">Xoá nhóm</button>
+                  className="text-orange">Xoá nhóm</button>
               </div>
             </div>
           )}

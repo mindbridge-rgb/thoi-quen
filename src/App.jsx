@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {CalendarClock,Layers,BarChart3,Settings as Gear} from 'lucide-react'
+import {CalendarClock,Layers,BarChart3,Settings,Quote as Gear} from 'lucide-react'
 import {useDB,save,sync,autoFail,range,day} from './store'
 import {preload,takeNext,play} from './audio'
 import Today from './Today'
@@ -28,15 +28,15 @@ export default function App(){
   const a=p<90&&takeNext()
   if(a){s.punishment_audio_id=a.id;play(a).catch(()=>{});localStorage.setItem('punish',JSON.stringify(a));setPunish(a)}
   save('daily_slots',s)}
- const tabs=[['today','Hôm nay',CalendarClock],['templates','Lịch mẫu',Layers],['summary','Tổng kết',BarChart3],['settings','Cài đặt',Gear]]
+ const tabs=[['today','Hôm nay',CalendarClock],['templates','Lịch mẫu',Layers],['summary','Tổng kết',BarChart3],['quotes','Động lực',Quote],['settings','Cài đặt',Gear]]
  return <div className="h-[100dvh] flex flex-col pt-[env(safe-area-inset-top)]">
-  <main className="flex-1 min-h-0">{tab==='edit'?<Editor key={hash} path={hash.slice(7)}/>:tab==='templates'?<Templates/>:tab==='summary'?<Summary/>:tab==='settings'?<Settings/>:<Today now={now} onScore={setScoring}/>}</main>
-  {tab!=='edit'&&<nav className="grid grid-cols-4 bg-card pb-[env(safe-area-inset-bottom)]">{tabs.map(([k,l,I])=><a key={k} href={'#/'+k} className={`flex flex-col items-center py-2 text-[11px] ${tab===k?'text-blue':'opacity-50'}`}><I size={22}/>{l}</a>)}</nav>}
+  <main className="flex-1 min-h-0">{tab==='edit'?<Editor key={hash} path={hash.slice(7)}/>:tab==='templates'?<Templates/>:tab==='quotes'?<MotivationQuotes/>:tab==='summary'?<Summary/>:tab==='settings'?<Settings/>:<Today now={now} onScore={setScoring}/>}</main>
+  {tab!=='edit'&&<nav className="grid grid-cols-5 bg-card pb-[env(safe-area-inset-bottom)]">{tabs.map(([k,l,I])=><a key={k} href={'#/'+k} className={`flex flex-col items-center py-2 text-[11px] ${tab===k?'text-blue':'opacity-50'}`}><I size={22}/>{l}</a>)}</nav>}
   {scoring&&<div className="fixed inset-0 z-20 bg-black/50 flex items-end p-3 pb-8"><div className="card w-full space-y-2">
    <p className="font-semibold">Bạn hoàn thành “{scoring.title}” bao nhiêu?</p>
    {[0,50,75,90,100].map(p=><button key={p} onClick={()=>score(p)} className={`btn w-full ${p<90?'!bg-orange':''}`}>{p}%</button>)}
    <button className="w-full py-2 text-blue" onClick={()=>setScoring(null)}>Để sau</button></div></div>}
   {punish&&<Punish audio={punish} onDone={()=>{localStorage.removeItem('punish');setPunish(null)}}/>}
 
-    <MotivationQuotes />
+
  </div>}
