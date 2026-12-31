@@ -3,7 +3,6 @@ import Video from './Video'
 import TimeRange from './TimeRange'
 import {getDB,save,remove,day,range} from './store'
 import {parseVideo,resolveVideo} from './videoLink'
-
 export default function Editor({path}){
  const [kind,id,tid]=path.split('/'),table=kind==='t'?'template_slots':'daily_slots'
  const [s,set]=useState(()=>getDB()[table].find(x=>x.id===id)||{id:crypto.randomUUID(),title:'',start_time:'06:00',end_time:'12:00',color_hex:'#007AFF',youtube_url:'',quote:'',tasks_json:[],
@@ -22,6 +21,7 @@ export default function Editor({path}){
   save(table,{...s,youtube_url:link,tasks_json:tasks.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:!!s.tasks_json.find(t=>t.text===text)?.done}))});back()}
  return <div className="h-full overflow-y-auto p-4 space-y-4 pb-10">
   <div className="flex justify-between"><button className="text-blue" disabled={busy} onClick={back}>Huỷ</button><button className="text-blue font-bold" disabled={busy} onClick={submit}>{busy?'Đang lưu…':'Lưu'}</button></div>
+  {kind==='t'&&<p className="rounded-xl bg-[#8b5cf6] text-white p-3 font-semibold">Đang sửa LỊCH MẪU. Lịch hôm nay chỉ đổi khi bạn bấm dùng mẫu.</p>}
   {msg&&<p className="text-orange">{msg}</p>}
   <h2 className="font-semibold">Thời gian và màu sắc</h2><div className="card space-y-2">{f('title',{placeholder:'Tên khung giờ'})}
    <TimeRange s={s} set={set}/>{f('color_hex',{type:'color',className:'w-full h-11'})}</div>

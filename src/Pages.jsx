@@ -4,20 +4,28 @@ import {player,play,preload} from './audio'
 import PushCard from './PushCard'
 const Page=({title,children})=><div className="h-full overflow-y-auto p-4 space-y-3"><h1 className="text-3xl font-bold">{title}</h1>{children}</div>
 export function Templates(){const db=useDB(),[name,setName]=useState(''),[date,setDate]=useState(day()),[msg,setMsg]=useState('')
- const apply=(id,n)=>{const days=[...Array(n)].map((_,i)=>{const d=new Date(date+'T12:00');d.setDate(d.getDate()+i);return day(d)}).filter(d=>d>=day())
-  // applyTemplate(id,days);setMsg(days.length?'Đã áp dụng lịch mẫu.':'Hãy chọn hôm nay hoặc một ngày sau.')}
+ const apply=(t,n)=>{const days=[...Array(n)].map((_,i)=>{const d=new Date(date+'T12:00');d.setDate(d.getDate()+i);return day(d)}).filter(d=>d>=day())
   if(!days.length)return setMsg('Hãy chọn hôm nay hoặc một ngày sau.')
-  if(!db.template_slots.some(s=>s.template_id===id))return setMsg('Mẫu này chưa có khung giờ nào. Bấm “Thêm khung giờ” trước.')
-  const r=applyTemplate(id,days);setMsg(`Đã thêm ${r.added} khung giờ, bỏ qua ${r.skipped} khung (đã qua giờ hoặc đã chấm).`)}
-
- return <Page title="Lịch mẫu"><label className="block">Áp dụng từ ngày<input type="date" className="field !bg-card" value={date} onChange={e=>setDate(e.target.value)}/></label>{msg&&<p className="text-blue">{msg}</p>}
-  {db.templates.map(t=><div key={t.id} className="card space-y-2"><h2 className="font-semibold">{t.name}</h2>
-   {db.template_slots.filter(s=>s.template_id===t.id).sort((a,b)=>a.start_time.localeCompare(b.start_time)).map(s=><a key={s.id} href={`#/edit/t/${s.id}`} className="block border-l-4 pl-2" style={{borderColor:s.color_hex}}>{s.start_time.slice(0,5)} {s.title}</a>)}
-   <a className="block text-blue" href={`#/edit/t/new/${t.id}`}>Thêm khung giờ</a>
-   <div className="flex gap-2"><button className="btn flex-1" onClick={()=>apply(t.id,1)}>1 ngày</button><button className="btn flex-1" onClick={()=>apply(t.id,7)}>7 ngày</button></div>
-   <button className="text-orange text-sm" onClick={()=>{db.template_slots.filter(s=>s.template_id===t.id).forEach(s=>remove('template_slots',s.id));remove('templates',t.id)}}>Xoá mẫu</button></div>)}
-  <input className="field !bg-card" placeholder="Tên mẫu mới (Ngày thường, Cuối tuần…)" value={name} onChange={e=>setName(e.target.value)}/>
-  <button className="btn w-full" disabled={!name.trim()} onClick={()=>{save('templates',{id:crypto.randomUUID(),name:name.trim(),description:''});setName('')}}>Tạo mẫu</button></Page>}
+  if(!confirm(`Dùng mẫu “${t.name}” cho ${n} ngày? Các khung giờ chưa chấm điểm trong những ngày đó sẽ bị thay thế.`))return
+  applyTemplate(t.id,days);setMsg('Xong! Vào tab Hôm nay để xem. Khung đã hết giờ sẽ không được thêm.')}
+ const purple='!bg-[#8b5cf6]'
+ return <div className="h-full overflow-y-auto p-4 space-y-4 bg-[#8b5cf6]/10">
+  <div className={'rounded-2xl text-white p-4 space-y-1 bg-[#8b5cf6]'}><h1 className="text-3xl font-bold">Lịch mẫu</h1>
+   <p>Đây là <b>khuôn</b> để dùng lại, chưa phải lịch thật.</p>
+   <p className="text-sm">1. Tạo mẫu → 2. Thêm khung giờ vào mẫu → 3. Chọn ngày và bấm dùng mẫu.</p></div>
+  {msg&&<p className="font-semibold text-[#8b5cf6]">{msg}</p>}
+  <label className="block">Ngày bắt đầu dùng mẫu<input type="date" className="field !bg-card" value={date} onChange={e=>setDate(e.target.value)}/></label>
+  {db.templates.map(t=>{const slots=db.template_slots.filter(s=>s.template_id===t.id).sort((a,b)=>a.start_time.localeCompare(b.start_time))
+   return <div key={t.id} className="card space-y-3 border-2 border-dashed border-[#8b5cf6]">
+    <div className="flex justify-between"><h2 className="text-xl font-bold text-[#8b5cf6]">{t.name}</h2><span className="text-sm opacity-60">{slots.length} khung giờ</span></div>
+    {slots.map(s=><a key={s.id} href={`#/edit/t/${s.id}`} className="flex gap-3 items-center rounded-xl bg-bg p-3">
+     <span className="font-semibold tabular-nums text-[#8b5cf6]">{s.start_time.slice(0,5)}–{s.end_time.slice(0,5)}</span><span className="flex-1">{s.title}</span>{s.youtube_url&&<span>▶</span>}<span className="opacity-40">›</span></a>)}
+    <a className="block text-center rounded-xl border border-[#8b5cf6] text-[#8b5cf6] py-2 font-semibold" href={`#/edit/t/new/${t.id}`}>+ Thêm khung giờ vào mẫu</a>
+    <div className="flex gap-2">{[[1,'Dùng 1 ngày'],[7,'Dùng 7 ngày']].map(([n,l])=><button key={n} className={'btn flex-1 '+purple} disabled={!slots.length} onClick={()=>apply(t,n)}>{l}</button>)}</div>
+    <button className="text-orange text-sm" onClick={()=>{if(!confirm(`Xoá mẫu “${t.name}”?`))return;slots.forEach(s=>remove('template_slots',s.id));remove('templates',t.id)}}>Xoá mẫu này</button></div>})}
+  <div className="card space-y-2"><h2 className="font-semibold">Tạo mẫu mới</h2>
+   <input className="field" placeholder="Tên mẫu (Ngày thường, Cuối tuần…)" value={name} onChange={e=>setName(e.target.value)}/>
+   <button className={'btn w-full '+purple} disabled={!name.trim()} onClick={()=>{save('templates',{id:crypto.randomUUID(),name:name.trim(),description:''});setName('')}}>Tạo mẫu</button></div></div>}
 export function Summary(){const db=useDB(),list=db.daily_slots.filter(s=>s.date===day()).sort((a,b)=>a.start_time.localeCompare(b.start_time))
  return <Page title="Tổng kết">{!list.length&&<p>Chưa có khung giờ nào hôm nay.</p>}
   {list.map(s=>{const a=db.punishment_audios.find(x=>x.id===s.punishment_audio_id)
